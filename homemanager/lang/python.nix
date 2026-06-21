@@ -3,7 +3,7 @@
   pkgs,
   ...
 }: let
-  histfile_path = "${config.xdg.stateHome}/pythonhst";
+  histfile_path = ".local/state/pythonhst";
   util = import ../../util.nix;
 in {
   home = {
