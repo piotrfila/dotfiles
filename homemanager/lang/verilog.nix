@@ -8,7 +8,6 @@ in {
   home = {
     packages = with pkgs; [
       logisim-evolution
-      gnome2.GConf
       gtkwave
       iverilog
       librelane
