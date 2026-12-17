@@ -12,6 +12,7 @@ in {
     ./common.nix
     ../gui
     ../users/kaliko.nix
+    ../various/gnupg.nix
     ../various/nix-ld.nix
     ../various/rtl-sdr.nix
     <home-manager/nixos>

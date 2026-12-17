@@ -13,6 +13,7 @@ in {
     ../gui
     ../network/systemd-eth0.nix
     ../users/kaliko.nix
+    ../various/gnupg.nix
     <home-manager/nixos>
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
