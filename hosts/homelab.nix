@@ -31,50 +31,52 @@ in {
   };
 
   environment = {
-    persistence."/nix/persist" = {
-      hideMounts = true;
-      directories = [
+    etc.machine-id.text = "a6b226f9843b43d5986bf217c96009d0\n";
+    systemPackages = [pkgs.ntfs3g];
+  };
+
+  fileSystems =
+    {
+      "/" = {
+        device = "tmpfs";
+        fsType = "tmpfs";
+        options = ["size=4G" "mode=755"];
+      };
+      "/home/kaliko" = {
+        device = "tmpfs";
+        fsType = "tmpfs";
+        options = ["size=32G" "mode=777"];
+      };
+      "/boot" = {
+        device = "/dev/disk/by-uuid/4444-3E58";
+        fsType = "vfat";
+        options = ["uid=0" "gid=0" "umask=0066" "noatime"];
+      };
+      "/nix" = {
+        device = "/dev/disk/by-uuid/6c5dd40d-7e9a-4402-b14b-2cad05e39385";
+        fsType = "ext4";
+        options = ["noatime"];
+      };
+    }
+    // builtins.listToAttrs (
+      map (x: {
+        name = x;
+        value = {
+          depends = ["/nix"];
+          device = "/nix/persist" + x;
+          fsType = "none";
+          options = ["bind"];
+        };
+      }) [
         "/etc/mullvad-vpn"
         "/root"
         "/var/log"
         "/var/lib/alsa"
         "/var/lib/libvirt"
         "/var/lib/nixos"
-        "/var/lib/private/ollama"
-        "/var/lib/private/open-webui"
         "/var/lib/systemd"
-      ];
-    };
-    etc.machine-id.text = "a6b226f9843b43d5986bf217c96009d0\n";
-    systemPackages = [pkgs.ntfs3g];
-  };
-
-  fileSystems = {
-    "/" = {
-      device = "tmpfs";
-      fsType = "tmpfs";
-      options = ["size=4G" "mode=755"];
-    };
-    "/home/kaliko" = {
-      device = "tmpfs";
-      fsType = "tmpfs";
-      options = ["size=32G" "mode=777"];
-    };
-    "/boot" = {
-      device = "/dev/disk/by-uuid/4444-3E58";
-      fsType = "vfat";
-      options = ["uid=0" "gid=0" "umask=0066" "noatime"];
-    };
-    "/nix" = {
-      device = "/dev/disk/by-uuid/6c5dd40d-7e9a-4402-b14b-2cad05e39385";
-      fsType = "ext4";
-      options = ["noatime"];
-    };
-    # "/export/vol1" = {
-    #   device = "/nix/server";
-    #   options = ["bind"];
-    # };
-  };
+      ]
+    );
 
   hardware = {
     cpu.intel.updateMicrocode = true;
