@@ -25,7 +25,6 @@ in {
         ./gui
         ./gui/apps/alacritty.nix
         # ./gui/apps/calibre.nix
-        # ./gui/apps/cura.nix
         ./gui/apps/darktable.nix
         ./gui/apps/discord.nix
         ./gui/apps/factorio.nix
