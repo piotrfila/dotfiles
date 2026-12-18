@@ -52,8 +52,6 @@ in {
         ./gui/apps/transmission.nix
         ./gui/apps/ungoogled-chromium.nix
         ./gui/apps/vscodium.nix
-        ./lang/octave.nix
-        ./lang/verilog.nix
         # ./winboat.nix
       ]
       else []
@@ -108,6 +106,7 @@ in {
       inherit config;
       directories = [
         ".cache"
+        ".ciel"
         ".local/bin"
         ".local/share/gnupg"
         ".ssh"
