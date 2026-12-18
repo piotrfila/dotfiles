@@ -3,13 +3,13 @@
   pkgs,
   ...
 }: let
-  impermanence = builtins.fetchTarball "https://github.com/nix-community/impermanence/archive/69ca099e5318bd9c12bc67211cbb23c4c3643b2b.tar.gz";
+  util = import ../util.nix;
 in {
   home-manager = {
     useUserPackages = true;
     useGlobalPkgs = true;
     users.kaliko.imports = [
-      "${impermanence}/home-manager.nix"
+      "${util.impermanence}/home-manager.nix"
       ../homemanager
     ];
   };

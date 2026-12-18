@@ -5,10 +5,10 @@
   pkgs,
   ...
 }: let
-  impermanence = builtins.fetchTarball "https://github.com/nix-community/impermanence/archive/69ca099e5318bd9c12bc67211cbb23c4c3643b2b.tar.gz";
+  util = import ../util.nix;
 in {
   imports = [
-    "${impermanence}/nixos.nix"
+    "${util.impermanence}/nixos.nix"
     ./common.nix
     ../gui
     ../network/systemd-eth0.nix
@@ -41,11 +41,13 @@ in {
       "/" = {
         device = "tmpfs";
         fsType = "tmpfs";
+        neededForBoot = true;
         options = ["size=4G" "mode=755"];
       };
       "/home/kaliko" = {
         device = "tmpfs";
         fsType = "tmpfs";
+        neededForBoot = true;
         options = ["size=32G" "mode=777"];
       };
       "/boot" = {
@@ -56,6 +58,7 @@ in {
       "/nix" = {
         device = "/dev/disk/by-uuid/6c5dd40d-7e9a-4402-b14b-2cad05e39385";
         fsType = "ext4";
+        neededForBoot = true;
         options = ["noatime"];
       };
     }
