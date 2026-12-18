@@ -27,28 +27,28 @@ in {
         # ./gui/apps/calibre.nix
         ./gui/apps/darktable.nix
         ./gui/apps/discord.nix
-        ./gui/apps/factorio.nix
-        ./gui/apps/freecad.nix
+        # ./gui/apps/factorio.nix
+        # ./gui/apps/freecad.nix
         ./gui/apps/gimp.nix
         ./gui/apps/keepassxc.nix
-        ./gui/apps/kicad.nix
+        # ./gui/apps/kicad.nix
         ./gui/apps/kitty.nix
         ./gui/apps/libreoffice.nix
         ./gui/apps/librewolf.nix
         ./gui/apps/localsend.nix
         ./gui/apps/ltspice.nix
-        ./gui/apps/mindustry.nix
+        # ./gui/apps/mindustry.nix
         ./gui/apps/mission-center.nix
         ./gui/apps/mpv.nix
-        ./gui/apps/obs-studio.nix
+        # ./gui/apps/obs-studio.nix
         # ./gui/apps/okteta.nix
-        ./gui/apps/orca-slicer.nix
+        # ./gui/apps/orca-slicer.nix
         ./gui/apps/prism-launcher.nix
         ./gui/apps/qalculate.nix
         ./gui/apps/ristretto.nix
-        ./gui/apps/signal.nix
+        # ./gui/apps/signal.nix
         ./gui/apps/spotify.nix
-        ./gui/apps/starsector.nix
+        # ./gui/apps/starsector.nix
         ./gui/apps/transmission.nix
         ./gui/apps/ungoogled-chromium.nix
         ./gui/apps/vscodium.nix
