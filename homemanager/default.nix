@@ -96,6 +96,7 @@ in {
       nano
       qemu
       screen
+      tack
       tio
       unzip
       usbutils
