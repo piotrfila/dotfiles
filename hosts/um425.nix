@@ -65,7 +65,7 @@ in {
     "/boot" = {
       device = "/dev/disk/by-uuid/9F24-380D";
       fsType = "vfat";
-      options = ["uid=0" "gid=0" "umask=0066" "noatime"];
+      options = ["uid=0" "gid=0" "umask=0066" "fmask=0077" "dmask=0077" "noatime"];
     };
     "/nix" = {
       device = "/dev/disk/by-uuid/1bf92b6d-6db2-42e8-9b26-6341f09808ef";

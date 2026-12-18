@@ -9,7 +9,7 @@ in {
     packages = [pkgs.qalculate-qt];
     persistence = util.persist {
       inherit config;
-      files = [".config/qalculate"];
+      directories = [".config/qalculate"];
     };
   };
   wayland.windowManager.hyprland.settings = {

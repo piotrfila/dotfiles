@@ -9,7 +9,7 @@ in {
     packages = [pkgs.libreoffice];
     persistence = util.persist {
       inherit config;
-      files = [".config/libreoffice"];
+      directories = [".config/libreoffice"];
     };
   };
   xdg.mimeApps.defaultApplications = let

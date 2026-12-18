@@ -53,7 +53,7 @@ in {
       "/boot" = {
         device = "/dev/disk/by-uuid/4444-3E58";
         fsType = "vfat";
-        options = ["uid=0" "gid=0" "umask=0066" "noatime"];
+        options = ["uid=0" "gid=0" "umask=0066" "fmask=0077" "dmask=0077" "noatime"];
       };
       "/nix" = {
         device = "/dev/disk/by-uuid/6c5dd40d-7e9a-4402-b14b-2cad05e39385";
@@ -77,6 +77,7 @@ in {
         "/var/log"
         "/var/lib/alsa"
         "/var/lib/libvirt"
+        "/var/lib/nfs"
         "/var/lib/nixos"
         "/var/lib/systemd"
       ]

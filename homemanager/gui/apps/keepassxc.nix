@@ -7,7 +7,7 @@
 in {
   home.persistence = util.persist {
     inherit config;
-    files = [".config/keepassxc"];
+    directories = [".config/keepassxc"];
   };
   programs.keepassxc = {
     enable = true;
