@@ -1,20 +1,19 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
-  util = import ../../../util.nix;
-in {
-  home = {
-    packages = with pkgs; [
+  util = import ../../../util.nix {inherit config;};
+in
+  lib.attrsets.recursiveUpdate
+  {
+    home.packages = with pkgs; [
       mono
       winetricks
       wineWow64Packages.stable
     ];
-    persistence = util.persist {
-      inherit config;
-      directories = [".local/share/wine"];
-    };
-    sessionVariables.WINEPREFIX = "/nix/persist${config.xdg.dataHome}/wine";
-  };
-}
+  }
+  (lib.attrsets.recursiveUpdate
+    (util.gui {env = {WINEPREFIX = "/nix/persist${config.xdg.dataHome}/wine";};})
+    (util.persist {directories = [".local/share/wine"];}))

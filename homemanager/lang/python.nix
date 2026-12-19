@@ -1,22 +1,22 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
   histfile_path = ".local/state/pythonhst";
-  util = import ../../util.nix;
-in {
-  home = {
-    packages = [
-      (pkgs.python3.withPackages (ps: [
-        ps.pyserial
-        ps.tkinter
-      ]))
-    ];
-    persistence = util.persist {
-      inherit config;
-      files = [histfile_path];
+  util = import ../../util.nix {inherit config;};
+in
+  lib.attrsets.recursiveUpdate
+  {
+    home = {
+      packages = [
+        (pkgs.python3.withPackages (ps: [
+          ps.pyserial
+          ps.tkinter
+        ]))
+      ];
+      sessionVariables.PYTHON_HISTORY = histfile_path;
     };
-    sessionVariables.PYTHON_HISTORY = histfile_path;
-  };
-}
+  }
+  (util.persist {files = [histfile_path];})

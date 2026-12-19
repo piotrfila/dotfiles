@@ -4,197 +4,210 @@
   pkgs,
   ...
 }: let
-  util = import ../../util.nix;
-in {
-  imports = [
-    ./scripts/screenshot.nix
-    ./scripts/toggle-calc.nix
-  ];
+  util = import ../../util.nix {inherit config lib;};
+in
+  lib.attrsets.recursiveUpdate
+  {
+    imports = [
+      ./scripts/screenshot.nix
+      ./scripts/toggle-calc.nix
+    ];
 
-  home.persistence = util.persist {
-    inherit config;
-    directories = [".local/share/hyprland"];
-    files = [".config/hypr/extra.conf"];
-  };
-
-  wayland.windowManager.hyprland = {
-    enable = true;
-    configType = "hyprlang";
-    package = pkgs.hyprland;
-    portalPackage = pkgs.xdg-desktop-portal-hyprland;
-    sourceFirst = false;
-    xwayland.enable = true;
-
-    settings = let
+    wayland.windowManager.hyprland = let
       mainMod = "SUPER";
     in {
-      animations = {
-        enabled = "yes";
+      enable = true;
+      configType = "lua";
+      package = pkgs.hyprland;
+      portalPackage = pkgs.xdg-desktop-portal-hyprland;
+      sourceFirst = false;
+      xwayland.enable = true;
 
-        bezier = "myBezier, 0.05, 0.9, 0.1, 1.05";
+      extraConfig = ''
+        require("extra")
 
-        animation = [
-          "windows, 1, 7, myBezier"
-          "windowsOut, 1, 7, default, popin 80%"
-          "border, 1, 10, default"
-          "borderangle, 1, 8, default"
-          "fade, 1, 7, default"
-          "workspaces, 1, 6, default"
-          "specialWorkspace, 1, 3, default, slidefadevert 20%"
-        ];
+        -- Move/resize windows with mainMod + LMB/RMB and dragging
+        hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
+        hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+        -- Workspace switch
+        for ws = 1, 10 do
+          local key = tostring(ws % 10)
+          hl.bind("${mainMod} + " .. key, hl.dsp.focus({ workspace = ws }))
+          hl.bind("${mainMod} + SHIFT + " .. key, hl.dsp.window.move({ workspace = ws }))
+        end
+
+        hl.curve("myBezier", {
+          type = "bezier",
+          points = { { 0.05, 0.9 }, { 0.1, 1.05 } },
+        })
+
+        hl.animation({ leaf = "windows", enabled = true, speed = 7, bezier = "myBezier" })
+        hl.animation({ leaf = "windowsOut", enabled = true, speed = 7, bezier = "default", style = "popin 80%" })
+        hl.animation({ leaf = "border", enabled = true, speed = 10, bezier = "default" })
+        hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "default" })
+        hl.animation({ leaf = "fade", enabled = true, speed = 7, bezier = "default" })
+        hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "default" })
+        hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "default", style = "slidefadevert 20%" })
+
+        -- Special keybinds
+        hl.bind("${mainMod} + C", hl.dsp.window.kill())
+        hl.bind("${mainMod} + SHIFT + X", hl.dsp.exit())
+        hl.bind("${mainMod} + SHIFT + V", hl.dsp.window.float("toggle"))
+
+        -- Move focus with mainMod + arrow keys
+        for _, dir in ipairs({"left", "right", "up", "down"}) do
+          hl.bind("${mainMod} + " .. dir, hl.dsp.focus({ direction = dir }))
+        end
+
+        -- General
+        hl.config({
+          animations = {
+            enabled = true,
+            workspace_wraparound = true,
+          },
+
+          dwindle = {
+            preserve_split = true,
+          },
+
+          ecosystem = {
+            enforce_permissions = true,
+            no_donation_nag = true,
+            no_update_news = true,
+          },
+
+          general = {
+            border_size = 1,
+            extend_border_grab_area = 4,
+            gaps_in = 5,
+            gaps_out = 10,
+            layout = "dwindle",
+            resize_on_border = true,
+
+            col = {
+              active_border = {
+                colors = { 0x33ccffee, 0x00ff99ee },
+                angle = 45,
+              },
+              inactive_border = 0x595959aa,
+            },
+
+            snap = {
+              enabled = true,
+            },
+          },
+
+          input = {
+            accel_profile = "flat",
+            emulate_discrete_scroll = 0,
+            follow_mouse = 1,
+            focus_on_close = 1,
+            kb_layout = "pl",
+            numlock_by_default = true,
+
+            touchpad = {
+              natural_scroll = true,
+              scroll_factor = 0.5,
+            },
+          },
+
+          misc = {
+            disable_autoreload = true,
+            disable_hyprland_logo = true,
+            disable_splash_rendering = true,
+            enable_swallow = true,
+            middle_click_paste = false,
+            swallow_exception_regex = "^(wev)$",
+            swallow_regex = "^(kitty)|(Alacritty)$",
+          },
+
+          render = {
+            async_commit = true,
+          },
+        })
+
+        -- Workspace rules
+        hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+        hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
+      '';
+
+      settings = {
+        bind = builtins.attrValues (
+          builtins.mapAttrs (key: program: {
+            _args = [
+              key
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"${program}\")")
+            ];
+          })
+          {
+            # app launchers
+            "${mainMod} + D" = "discord";
+            "${mainMod} + E" = "thunar";
+            "${mainMod} + F" = "librewolf";
+            "${mainMod} + SHIFT + F" = "librewolf --private-window";
+            "${mainMod} + CTRL + F" = "MOZ_ENABLE_WAYLAND=0 librewolf";
+            "${mainMod} + G" = "steam";
+            "${mainMod} + I" = "gimp";
+            "${mainMod} + K" = "kicad";
+            "${mainMod} + M" = "prismlauncher";
+            "${mainMod} + N" = "obsidian";
+            "${mainMod} + O" = "obs";
+            "${mainMod} + Q" = "toggle-calc";
+            "${mainMod} + SHIFT + Q" = "qalculate-gtk";
+            "${mainMod} + P" = "sh -c \\\"if [ $(pidof waybar) ]; then pkill waybar; else waybar; fi\\\"";
+            "${mainMod} + R" = "wofi --show drun --allow-images --allow-markup";
+            "${mainMod} + S" = "spotify";
+            "${mainMod} + T" = "kitty";
+            "${mainMod} + SHIFT + T" = "alacritty";
+            "${mainMod} + V" = "mullvad-vpn";
+            "${mainMod} + W" = "chromium";
+            "${mainMod} + SHIFT + W" = "chromium --incognito";
+
+            "CTRL + ALT + DELETE" = "missioncenter";
+            "CTRL + ESCAPE" = "missioncenter";
+
+            "${mainMod} + SHIFT + S" = "screenshot";
+            "Print" = "screenshot";
+
+            # Fn keys
+            "XF86AudioMute" = "volume mute"; # F1
+            "XF86AudioLowerVolume" = "volume down"; # F2
+            "XF86AudioRaiseVolume" = "volume up"; # F3
+            "XF86MonBrightnessDown" = "brightness down"; # F4
+            "XF86MonBrightnessUp" = "brightness up"; # F5
+            "XF86Launch1" = "codium ~/Source/dotfiles"; # F12
+            "${mainMod} + F12" = "codium ~/Source/dotfiles"; # F12
+          }
+        );
       };
-
-      bind = let
-        browser_f = "librewolf";
-        browser_w = "chromium";
-      in
-        [
-          # app launchers
-          "${mainMod}, D, exec, discord"
-          "${mainMod}, E, exec, thunar"
-          "${mainMod}, F, exec, ${browser_f}"
-          "${mainMod} SHIFT, F, exec, ${browser_f} --private-window"
-          "${mainMod} CTRL, F, exec, MOZ_ENABLE_WAYLAND=0 ${browser_f}"
-          "${mainMod}, G, exec, steam"
-          "${mainMod}, I, exec, gimp"
-          "${mainMod}, K, exec, kicad"
-          "${mainMod}, M, exec, prismlauncher"
-          "${mainMod}, N, exec, obsidian"
-          "${mainMod}, O, exec, obs"
-          "${mainMod}, Q, exec, toggle-calc"
-          "${mainMod} SHIFT, Q, exec, qalculate-gtk"
-          "${mainMod}, P, exec, sh -c \"if [ $(pidof waybar) ]; then pkill waybar; else waybar; fi\""
-          "${mainMod}, R, exec, wofi --show drun --allow-images --allow-markup"
-          "${mainMod}, S, exec, spotify"
-          "${mainMod}, T, exec, kitty"
-          "${mainMod} SHIFT, T, exec, alacritty"
-          "${mainMod}, V, exec, mullvad-vpn"
-          "${mainMod}, W, exec, ${browser_w}"
-          "${mainMod} SHIFT, W, exec, ${browser_w} --incognito"
-
-          "CTRL ALT, DELETE, exec, missioncenter"
-          "CTRL, ESCAPE, exec, missioncenter"
-
-          "${mainMod}, C, killactive, "
-          "${mainMod} SHIFT, X, exit, "
-          "${mainMod} SHIFT, S, exec, screenshot"
-          ", Print, exec, screenshot"
-          "${mainMod} SHIFT, V, togglefloating"
-          #bind = ${mainMod}, P, pseudo, # dwindle
-
-          # Move focus with mainMod + arrow keys
-          "${mainMod}, left, movefocus, l"
-          "${mainMod}, right, movefocus, r"
-          "${mainMod}, up, movefocus, u"
-          "${mainMod}, down, movefocus, d"
-
-          # Fn keys
-          ", XF86AudioMute, exec, volume mute" # F1
-          ", XF86AudioLowerVolume, exec, volume down" # F2
-          ", XF86AudioRaiseVolume, exec, volume up" # F3
-          ", XF86MonBrightnessDown, exec, brightness down" # F4
-          ", XF86MonBrightnessUp, exec, brightness up" # F5
-          # ", XF86TouchpadToggle, exec, kitty" # F6
-          # "SUPER, l, exec, kitty" # F9
-          # ", XF86WebCam, exec, kitty" # F10
-          ", XF86Launch1, exec, codium ~/Source/dotfiles" # F12
-          "${mainMod}, F12, exec, codium ~/Source/dotfiles" # F12
-        ]
-        ++ (builtins.concatLists (builtins.genList (
-            x: let
-              ws = let
-                c = (x + 1) / 10;
-              in
-                builtins.toString (x + 1 - (c * 10));
-            in [
-              "${mainMod}, ${ws}, workspace, ${toString (x + 1)}"
-              "${mainMod} SHIFT, ${ws}, movetoworkspace, ${toString (x + 1)}"
-            ]
-          )
-          10));
-
-      # Move/resize windows with mainMod + LMB/RMB and dragging
-      bindm = [
-        "${mainMod}, mouse:272, movewindow"
-        "${mainMod}, mouse:273, resizewindow"
-      ];
-
-      decoration.dim_special = 0;
-      dwindle.preserve_split = true;
-      ecosystem.no_update_news = true;
-
-      env = [
-        "XCURSOR_SIZE,24"
-        "ELECTRON_OZONE_PLATFORM_HINT,wayland"
-        "SDL_VIDEODRIVER,wayland"
-        "QT_QPA_PLATFORM,wayland"
-        "QT_QPA_PLATFORMTHEME,qt5ct"
-        "QT_WAYLAND_DISABLE_WINDOWDECORATION,1"
-        "QT_AUTO_SCREEN_SCALE_FACTOR,1"
-      ];
-
-      general = {
-        gaps_in = 5;
-        gaps_out = 10;
-        border_size = 1;
-        "col.active_border" = "rgba(33ccffee) rgba(00ff99ee) 45deg";
-        "col.inactive_border" = "rgba(595959aa)";
-        resize_on_border = true;
-        layout = "dwindle";
-      };
-
-      input = {
-        kb_layout = "pl";
-        kb_variant = "";
-        kb_model = "";
-        kb_options = "";
-        kb_rules = "";
-        special_fallthrough = true;
-        follow_mouse = true;
-        touchpad.natural_scroll = "yes";
-        sensitivity = 0;
-      };
-
-      misc = {
-        # disable_autoreload = true;
-        disable_hyprland_logo = true;
-        disable_splash_rendering = true;
-        enable_swallow = true;
-        swallow_regex = "^(kitty)|(Alacritty)$";
-        swallow_exception_regex = "^(wev)$";
-      };
-
-      source = "~/.config/hypr/extra.conf";
-
-      windowrule = [
-        {
-          name = "xwaylandvideobridge";
-          "match:class" = "^(xwaylandvideobridge)$";
+    };
+  }
+  (lib.attrsets.recursiveUpdate
+    (util.gui {
+      window_rule = {
+        xwaylandvideobridge = {
+          match = {class = "^(xwaylandvideobridge)$";};
           no_anim = true;
           no_focus = true;
           no_initial_focus = true;
           opacity = "0.0 override 0.0 override";
-        }
-        {
-          name = "single_window_no_border_tv1";
-          "match:workspace" = "w[tv1]";
+        };
+        single_window_no_border_tv1 = {
+          match = {workspace = "w[tv1]";};
           border_size = 0;
           rounding = 0;
-          float = false;
-        }
-        {
-          name = "single_window_no_border_f1";
-          "match:workspace" = "f[1]";
+          tile = true;
+        };
+        single_window_no_border_f1 = {
+          match = {workspace = "f[1]";};
           border_size = 0;
           rounding = 0;
-          float = false;
-        }
-      ];
-
-      workspace = [
-        "w[tv1], gapsout:0, gapsin:0"
-        "f[1], gapsout:0, gapsin:0"
-      ];
-    };
-  };
-}
+          tile = true;
+        };
+      };
+    })
+    (util.persist {
+      directories = [".local/share/hyprland"];
+      files = [".config/hypr/extra.lua"];
+    }))

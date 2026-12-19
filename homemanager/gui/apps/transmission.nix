@@ -1,15 +1,11 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
-  util = import ../../../util.nix;
-in {
-  home = {
-    packages = [pkgs.transmission_4-qt];
-    persistence = util.persist {
-      inherit config;
-      directories = [".config/transmission"];
-    };
-  };
-}
+  util = import ../../../util.nix {inherit config;};
+in
+  lib.attrsets.recursiveUpdate
+  {home.packages = [pkgs.transmission_4-qt];}
+  (util.persist {directories = [".config/transmission"];})

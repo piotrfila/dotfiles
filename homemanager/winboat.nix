@@ -1,18 +1,17 @@
-{config, ...}: let
-  util = import ../util.nix;
+{
+  config,
+  lib,
+  ...
+}: let
+  util = import ../util.nix {inherit config;};
   unstable = import <nixos-unstable> {};
-in {
-  home = {
-    packages = [
-      unstable.winboat
+in
+  lib.attrsets.recursiveUpdate
+  {home.packages = [unstable.winboat];}
+  (util.persist {
+    directories = [
+      ".config/winboat"
+      ".local/share/winboat"
+      ".winboat"
     ];
-    persistence = util.persist {
-      inherit config;
-      directories = [
-        ".config/winboat"
-        ".local/share/winboat"
-        ".winboat"
-      ];
-    };
-  };
-}
+  })

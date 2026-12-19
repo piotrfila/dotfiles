@@ -1,19 +1,17 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
-  util = import ../../util.nix;
+  util = import ../../util.nix {inherit config;};
   unstable = import <nixos-unstable> {};
-in {
-  home = {
-    packages = with pkgs; [
+in
+  lib.attrsets.recursiveUpdate
+  {
+    home.packages = with pkgs; [
       unstable.anyzig
       unstable.anyzls
     ];
-    persistence = util.persist {
-      inherit config;
-      directories = [".local/share/anyzig"];
-    };
-  };
-}
+  }
+  (util.persist {directories = [".local/share/anyzig"];})
